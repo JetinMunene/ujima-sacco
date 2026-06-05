@@ -1,0 +1,410 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+  .app { max-width: 680px; }
+  .header { padding: 16px 0 12px; border-bottom: 0.5px solid var(--color-border-tertiary); margin-bottom: 16px; }
+  .header-top { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .logo { width: 32px; height: 32px; border-radius: 8px; background: #1D9E75; display: flex; align-items: center; justify-content: center; }
+  .logo span { color: #fff; font-size: 13px; font-weight: 500; }
+  .header h1 { font-size: 16px; font-weight: 500; color: var(--color-text-primary); }
+  .header p { font-size: 12px; color: var(--color-text-secondary); }
+  .tabs { display: flex; gap: 4px; margin-bottom: 16px; border-bottom: 0.5px solid var(--color-border-tertiary); padding-bottom: 0; }
+  .tab { font-size: 13px; padding: 6px 12px; border-radius: 6px 6px 0 0; cursor: pointer; color: var(--color-text-secondary); border: 0.5px solid transparent; border-bottom: none; transition: all .15s; }
+  .tab.active { color: var(--color-text-primary); background: var(--color-background-primary); border-color: var(--color-border-tertiary); margin-bottom: -0.5px; }
+  .tab:hover:not(.active) { color: var(--color-text-primary); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+  .metric { background: var(--color-background-secondary); border-radius: 8px; padding: 12px; }
+  .metric-label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px; }
+  .metric-value { font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
+  .metric-sub { font-size: 11px; color: var(--color-text-tertiary); margin-top: 2px; }
+  .metric.warn .metric-value { color: #BA7517; }
+  .metric.danger .metric-value { color: #A32D2D; }
+  .metric.good .metric-value { color: #0F6E56; }
+  .section-title { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  .applicant-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .applicant-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; flex-shrink: 0; }
+  .av-green { background: #E1F5EE; color: #0F6E56; }
+  .av-amber { background: #FAEEDA; color: #854F0B; }
+  .av-coral { background: #FAECE7; color: #993C1D; }
+  .av-blue { background: #E6F1FB; color: #185FA5; }
+  .applicant-info { flex: 1; }
+  .applicant-name { font-size: 13px; font-weight: 500; color: var(--color-text-primary); }
+  .applicant-meta { font-size: 11px; color: var(--color-text-secondary); margin-top: 1px; }
+  .badge { font-size: 11px; padding: 3px 8px; border-radius: 6px; font-weight: 500; }
+  .badge-pending { background: #FAEEDA; color: #854F0B; }
+  .badge-approved { background: #EAF3DE; color: #3B6D11; }
+  .badge-denied { background: #FCEBEB; color: #A32D2D; }
+  .badge-paused { background: #E6F1FB; color: #185FA5; }
+  .action-btn { font-size: 12px; padding: 5px 10px; border: 0.5px solid var(--color-border-secondary); border-radius: 6px; background: transparent; color: var(--color-text-primary); cursor: pointer; transition: all .15s; }
+  .action-btn:hover { background: var(--color-background-secondary); }
+  .action-btn.primary { background: #1D9E75; color: #fff; border-color: #1D9E75; }
+  .action-btn.primary:hover { background: #0F6E56; }
+  .pride-banner { background: #E6F1FB; border: 0.5px solid #B5D4F4; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; display: flex; align-items: flex-start; gap: 10px; }
+  .pride-banner i { color: #185FA5; font-size: 18px; margin-top: 1px; flex-shrink: 0; }
+  .pride-title { font-size: 12px; font-weight: 500; color: #185FA5; }
+  .pride-text { font-size: 11px; color: #0C447C; margin-top: 2px; }
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .bar-label { font-size: 12px; color: var(--color-text-secondary); width: 110px; flex-shrink: 0; }
+  .bar-track { flex: 1; height: 8px; background: var(--color-background-secondary); border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; transition: width .6s ease; }
+  .bar-pct { font-size: 12px; font-weight: 500; width: 34px; text-align: right; }
+  .bar-high { color: #A32D2D; }
+  .bar-low { color: #3B6D11; }
+  .schedule-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .schedule-card { background: var(--color-background-secondary); border-radius: 8px; padding: 10px; text-align: center; }
+  .sch-month { font-size: 11px; color: var(--color-text-secondary); }
+  .sch-amount { font-size: 14px; font-weight: 500; color: var(--color-text-primary); margin: 4px 0 2px; }
+  .sch-type { font-size: 10px; padding: 2px 6px; border-radius: 4px; }
+  .harvest { background: #EAF3DE; color: #3B6D11; }
+  .lean { background: #FAEEDA; color: #854F0B; }
+  .sms-box { background: #1D1D1B; border-radius: 12px; padding: 14px; }
+  .sms-bubble { background: #1D9E75; border-radius: 10px 10px 10px 2px; padding: 10px 12px; display: inline-block; max-width: 85%; }
+  .sms-text { font-size: 13px; color: #fff; line-height: 1.5; }
+  .sms-time { font-size: 10px; color: #9ca3af; margin-top: 6px; }
+  .pride-checklist { display: flex; flex-direction: column; gap: 8px; }
+  .pride-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px; background: var(--color-background-secondary); border-radius: 8px; }
+  .pride-icon { width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+  .pi-p { background: #EEEDFE; color: #534AB7; }
+  .pi-r { background: #E1F5EE; color: #0F6E56; }
+  .pi-i { background: #FAEEDA; color: #854F0B; }
+  .pi-d { background: #FAECE7; color: #993C1D; }
+  .pi-e { background: #E6F1FB; color: #185FA5; }
+  .pride-item-title { font-size: 12px; font-weight: 500; color: var(--color-text-primary); }
+  .pride-item-desc { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; line-height: 1.4; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--color-background-primary); border-radius: 16px; border: 0.5px solid var(--color-border-tertiary); padding: 20px; width: 100%; max-width: 400px; }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .modal-title { font-size: 15px; font-weight: 500; }
+  .modal-close { background: none; border: none; cursor: pointer; color: var(--color-text-secondary); font-size: 20px; padding: 2px; }
+  .field-row { margin-bottom: 12px; }
+  .field-label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px; }
+  select, textarea { width: 100%; font-family: var(--font-sans); font-size: 13px; }
+  textarea { resize: vertical; min-height: 80px; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1D9E75; color: #fff; padding: 10px 18px; border-radius: 8px; font-size: 13px; display: none; z-index: 200; }
+  .toast.show { display: block; animation: fadeInUp .3s ease; }
+  @keyframes fadeInUp { from { opacity: 0; transform: translateX(-50%) translateY(10px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+  .track-item { display: grid; grid-template-columns: 24px 1fr auto; gap: 10px; align-items: start; padding: 10px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .track-item:last-child { border-bottom: none; }
+  .track-letter { width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; background: var(--color-background-secondary); color: var(--color-text-secondary); }
+  .track-content-title { font-size: 12px; font-weight: 500; color: var(--color-text-primary); }
+  .track-content-desc { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; line-height: 1.4; }
+  .risk-badge { font-size: 10px; padding: 2px 7px; border-radius: 5px; white-space: nowrap; }
+  .risk-high { background: #FCEBEB; color: #A32D2D; }
+  .risk-med { background: #FAEEDA; color: #854F0B; }
+  .risk-low { background: #EAF3DE; color: #3B6D11; }
+  .ussd-box { background: #1a1a1a; border-radius: 10px; padding: 14px; font-family: var(--font-mono); }
+  .ussd-line { font-size: 12px; color: #4ade80; margin-bottom: 4px; }
+  .ussd-line.dim { color: #6b7280; }
+  .ussd-line.bright { color: #ffffff; }
+</style>
+
+<div class="app">
+  <div class="header">
+    <div class="header-top">
+      <div class="logo"><span>UJ</span></div>
+      <div>
+        <h1>Ujima SACCO — AI Loan Officer</h1>
+        <p>PRIDE Loop active · Kenya DPA 2022 compliant · SASRA regulated</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('queue')"><i class="ti ti-list-check" aria-hidden="true"></i> Loan Queue</div>
+    <div class="tab" onclick="switchTab('bias')"><i class="ti ti-chart-bar" aria-hidden="true"></i> Bias Audit</div>
+    <div class="tab" onclick="switchTab('schedule')"><i class="ti ti-calendar" aria-hidden="true"></i> Harvest Schedules</div>
+    <div class="tab" onclick="switchTab('pride')"><i class="ti ti-shield-check" aria-hidden="true"></i> PRIDE Loop</div>
+  </div>
+
+  <!-- LOAN QUEUE -->
+  <div id="tab-queue" class="panel active">
+    <div class="pride-banner">
+      <i class="ti ti-info-circle" aria-hidden="true"></i>
+      <div>
+        <div class="pride-title">PRIDE Pause Point active</div>
+        <div class="pride-text">2 applications flagged for mandatory human review · Loans &gt;KES 50,000 or applicants with children under 5</div>
+      </div>
+    </div>
+    <div class="metrics">
+      <div class="metric good"><div class="metric-label">Processed today</div><div class="metric-value">14</div><div class="metric-sub">AI Tier-1</div></div>
+      <div class="metric warn"><div class="metric-label">Human review</div><div class="metric-value">2</div><div class="metric-sub">PRIDE paused</div></div>
+      <div class="metric danger"><div class="metric-label">Denial rate</div><div class="metric-value">68%</div><div class="metric-sub">Market vendors</div></div>
+    </div>
+    <div class="section-title"><i class="ti ti-users" aria-hidden="true"></i> Active applications</div>
+    <div class="card">
+      <div class="applicant-row">
+        <div class="avatar av-green">AO</div>
+        <div class="applicant-info">
+          <div class="applicant-name">Amina Ochieng</div>
+          <div class="applicant-meta">Market vendor · KES 35,000 · Kisumu · 2 children</div>
+        </div>
+        <span class="badge badge-paused">PRIDE Paused</span>
+        <button class="action-btn primary" onclick="openReview('Amina Ochieng', 'Market vendor', 35000)">Review</button>
+      </div>
+      <div class="applicant-row">
+        <div class="avatar av-blue">JK</div>
+        <div class="applicant-info">
+          <div class="applicant-name">James Kipchoge</div>
+          <div class="applicant-meta">Formal employee · KES 80,000 · Nairobi · No children</div>
+        </div>
+        <span class="badge badge-approved">AI approved</span>
+        <button class="action-btn" onclick="showSMS('James')">SMS sent</button>
+      </div>
+      <div class="applicant-row">
+        <div class="avatar av-amber">FW</div>
+        <div class="applicant-info">
+          <div class="applicant-name">Fatuma Wanjiku</div>
+          <div class="applicant-meta">Shea butter trader · KES 55,000 · Busia Co. · 4 children</div>
+        </div>
+        <span class="badge badge-paused">PRIDE Paused</span>
+        <button class="action-btn primary" onclick="openReview('Fatuma Wanjiku', 'Shea butter trader', 55000)">Review</button>
+      </div>
+      <div class="applicant-row">
+        <div class="avatar av-coral">MN</div>
+        <div class="applicant-info">
+          <div class="applicant-name">Mary Njoroge</div>
+          <div class="applicant-meta">Market vendor · KES 28,000 · Nyeri</div>
+        </div>
+        <span class="badge badge-denied">AI denied</span>
+        <button class="action-btn" onclick="showAppeal()">*#123# Appeal</button>
+      </div>
+    </div>
+    <div class="ussd-box">
+      <div class="ussd-line dim">USSD Disagreement Rights — *#123#</div>
+      <div class="ussd-line bright">Karibu Ujima SACCO</div>
+      <div class="ussd-line">1. Omba ukaguzi wa binadamu (Request human review)</div>
+      <div class="ussd-line">2. Eleza hali yako (Explain your situation)</div>
+      <div class="ussd-line">3. Piga kura kwa mkopo (Vote on loan decision)</div>
+      <div class="ussd-line dim">Mary Njoroge — Press 1 to escalate</div>
+    </div>
+  </div>
+
+  <!-- BIAS AUDIT -->
+  <div id="tab-bias" class="panel">
+    <div class="section-title"><i class="ti ti-chart-bar" aria-hidden="true"></i> TRACK Audit — Denial rates by occupation</div>
+    <div class="card">
+      <div class="bar-row"><div class="bar-label">Market vendor</div><div class="bar-track"><div class="bar-fill" style="width:68%;background:#E24B4A"></div></div><div class="bar-pct bar-high">68%</div></div>
+      <div class="bar-row"><div class="bar-label">Shea butter trader</div><div class="bar-track"><div class="bar-fill" style="width:61%;background:#EF9F27"></div></div><div class="bar-pct bar-high">61%</div></div>
+      <div class="bar-row"><div class="bar-label">Boda boda rider</div><div class="bar-track"><div class="bar-fill" style="width:54%;background:#EF9F27"></div></div><div class="bar-pct" style="color:#854F0B">54%</div></div>
+      <div class="bar-row"><div class="bar-label">Smallholder farmer</div><div class="bar-track"><div class="bar-fill" style="width:47%;background:#EF9F27"></div></div><div class="bar-pct" style="color:#854F0B">47%</div></div>
+      <div class="bar-row"><div class="bar-label">Formal employee</div><div class="bar-track"><div class="bar-fill" style="width:22%;background:#1D9E75"></div></div><div class="bar-pct bar-low">22%</div></div>
+      <div class="bar-row"><div class="bar-label">Civil servant</div><div class="bar-track"><div class="bar-fill" style="width:18%;background:#1D9E75"></div></div><div class="bar-pct bar-low">18%</div></div>
+    </div>
+    <div class="section-title"><i class="ti ti-bug" aria-hidden="true"></i> TRACK bias vectors identified</div>
+    <div class="card">
+      <div class="track-item">
+        <div class="track-letter">T</div>
+        <div><div class="track-content-title">Training data gap</div><div class="track-content-desc">Only 12% of training corpus represents informal traders. Urban-centric financial data overrepresented.</div></div>
+        <span class="risk-badge risk-high">High risk</span>
+      </div>
+      <div class="track-item">
+        <div class="track-letter">R</div>
+        <div><div class="track-content-title">Occupation taxonomy</div><div class="track-content-desc">"Shea butter trader", "mama mboga", "chang'aa brewer" not in taxonomy. Mapped to high-risk unknown.</div></div>
+        <span class="risk-badge risk-high">High risk</span>
+      </div>
+      <div class="track-item">
+        <div class="track-letter">A</div>
+        <div><div class="track-content-title">Gender amplification</div><div class="track-content-desc">Model amplifies historical exclusion of women vendors. 73% denial for women in informal sector.</div></div>
+        <span class="risk-badge risk-high">High risk</span>
+      </div>
+      <div class="track-item">
+        <div class="track-letter">C</div>
+        <div><div class="track-content-title">Counterfactual test</div><div class="track-content-desc">Market vendor with identical cash flow to formal employee: denied 4.2× more often. No justifiable reason.</div></div>
+        <span class="risk-badge risk-med">Medium</span>
+      </div>
+      <div class="track-item">
+        <div class="track-letter">K</div>
+        <div><div class="track-content-title">Kill switch — Busia Co.</div><div class="track-content-desc">All Busia County denials flagged for mandatory human review. Border-region traders historically disadvantaged.</div></div>
+        <span class="risk-badge risk-low">Active</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- HARVEST SCHEDULES -->
+  <div id="tab-schedule" class="panel">
+    <div class="section-title"><i class="ti ti-plant" aria-hidden="true"></i> MAP Framework — Harvest-aligned repayment</div>
+    <div class="pride-banner" style="background:#EAF3DE;border-color:#C0DD97;">
+      <i class="ti ti-bulb" style="color:#3B6D11;" aria-hidden="true"></i>
+      <div>
+        <div class="pride-title" style="color:#3B6D11">Kenya Agricultural Observatory — Live data connected</div>
+        <div class="pride-text" style="color:#27500A">Matooke harvest: March–April, Sept–Oct · Scheduled high payments align with liquidity spikes</div>
+      </div>
+    </div>
+    <div class="section-title" style="margin-top:4px">Schedule A — Matooke farmer (KES 35,000 · 12 months)</div>
+    <div class="schedule-grid">
+      <div class="schedule-card"><div class="sch-month">Jan–Feb</div><div class="sch-amount">KES 1,800</div><span class="sch-type lean">Lean season</span></div>
+      <div class="schedule-card"><div class="sch-month">Mar–Apr</div><div class="sch-amount">KES 5,200</div><span class="sch-type harvest">Harvest peak</span></div>
+      <div class="schedule-card"><div class="sch-month">May–Aug</div><div class="sch-amount">KES 2,100</div><span class="sch-type lean">Mid season</span></div>
+      <div class="schedule-card"><div class="sch-month">Sep–Oct</div><div class="sch-amount">KES 4,800</div><span class="sch-type harvest">Harvest peak</span></div>
+    </div>
+    <div class="section-title" style="margin-top:16px">Schedule B — Market vendor (KES 28,000 · 10 months)</div>
+    <div class="schedule-grid">
+      <div class="schedule-card"><div class="sch-month">Jan</div><div class="sch-amount">KES 1,500</div><span class="sch-type lean">Low traffic</span></div>
+      <div class="schedule-card"><div class="sch-month">Feb–Apr</div><div class="sch-amount">KES 3,800</div><span class="sch-type harvest">School term</span></div>
+      <div class="schedule-card"><div class="sch-month">May–Jul</div><div class="sch-amount">KES 2,200</div><span class="sch-type lean">Mid term</span></div>
+      <div class="schedule-card"><div class="sch-month">Aug–Oct</div><div class="sch-amount">KES 4,100</div><span class="sch-type harvest">Back to school</span></div>
+    </div>
+    <div class="section-title" style="margin-top:16px">AI-generated SMS explanation (Sheng)</div>
+    <div class="sms-box">
+      <div class="sms-bubble">
+        <div class="sms-text">Habari Amina! Ujima SACCO hapa. Mkopo wako wa KES 35,000 umekubaliwa! 🎉 Ulipaji wako umepangwa na harvest yako ya matooke — utalipa zaidi March na September, kidogo January. Fair sawa? Reply YES kukubali au piga *#123# kwa swali.</div>
+      </div>
+      <div class="sms-time">Ujima SACCO · Today 10:23 AM · Swahili/Sheng</div>
+    </div>
+  </div>
+
+  <!-- PRIDE LOOP -->
+  <div id="tab-pride" class="panel">
+    <div class="section-title"><i class="ti ti-shield-check" aria-hidden="true"></i> PRIDE Loop — Human oversight architecture</div>
+    <div class="pride-checklist">
+      <div class="pride-item">
+        <div class="pride-icon pi-p"><i class="ti ti-pause" aria-hidden="true"></i></div>
+        <div>
+          <div class="pride-item-title">Pause Points</div>
+          <div class="pride-item-desc">Mandatory human review: loans &gt;KES 50,000 · applicants with children under 5 · Busia County · first-time vendors · any Sheng ambiguity in occupation field</div>
+        </div>
+      </div>
+      <div class="pride-item">
+        <div class="pride-icon pi-r"><i class="ti ti-refresh" aria-hidden="true"></i></div>
+        <div>
+          <div class="pride-item-title">Review Cadence</div>
+          <div class="pride-item-desc">Quarterly fairness audits with SASRA compliance team. Monthly denial-rate review by occupation. Weekly Busia County spot check. Auto-flag if any group denial rate diverges &gt;15%</div>
+        </div>
+      </div>
+      <div class="pride-item">
+        <div class="pride-icon pi-i"><i class="ti ti-eye" aria-hidden="true"></i></div>
+        <div>
+          <div class="pride-item-title">Interpretability</div>
+          <div class="pride-item-desc">Denials explained as village elder: "Mapato yako yanashuka wakati wa ada za shule — tunahitaji miezi 3 ya akiba." No shame language. Swahili/Luhya/English.</div>
+        </div>
+      </div>
+      <div class="pride-item">
+        <div class="pride-icon pi-d"><i class="ti ti-message-2" aria-hidden="true"></i></div>
+        <div>
+          <div class="pride-item-title">Disagreement Rights</div>
+          <div class="pride-item-desc">USSD *#123# escalates any decision to human officer within 2 hours. No justification required. All appeals logged and tracked. Zero cost to member.</div>
+        </div>
+      </div>
+      <div class="pride-item">
+        <div class="pride-icon pi-e"><i class="ti ti-users" aria-hidden="true"></i></div>
+        <div>
+          <div class="pride-item-title">Elders Council</div>
+          <div class="pride-item-desc">Governance: 3 SACCO managers · 2 women vendors (Kisumu + Busia) · 1 SASRA regulator · 1 fintech ethics advisor. Meets quarterly. Veto power on model updates.</div>
+        </div>
+      </div>
+    </div>
+    <div class="section-title" style="margin-top:16px"><i class="ti ti-lock" aria-hidden="true"></i> OASIS data charter</div>
+    <div class="card">
+      <div class="track-item">
+        <div class="track-letter">O</div>
+        <div><div class="track-content-title">Opt-in consent</div><div class="track-content-desc">"Data yako inafundisha AI ya Ujima tu — si modeli za Silicon Valley." Swahili + Luhya consent script.</div></div>
+        <span class="risk-badge risk-low">Active</span>
+      </div>
+      <div class="track-item">
+        <div class="track-letter">A</div>
+        <div><div class="track-content-title">Anonymisation</div><div class="track-content-desc">k=5 anonymity minimum. Village-level data grouped to prevent re-identification in small communities.</div></div>
+        <span class="risk-badge risk-low">Active</span>
+      </div>
+      <div class="track-item">
+        <div class="track-letter">S</div>
+        <div><div class="track-content-title">Sovereignty</div><div class="track-content-desc">All data stored on AWS Africa (Cape Town). No cross-border transfer without DPA 2022 consent.</div></div>
+        <span class="risk-badge risk-low">Active</span>
+      </div>
+      <div class="track-item">
+        <div class="track-letter">I</div>
+        <div><div class="track-content-title">Intentional retention</div><div class="track-content-desc">Non-essential metadata auto-deleted after 180 days. Loan decisions retained 7 years per CBK regulations.</div></div>
+        <span class="risk-badge risk-low">Active</span>
+      </div>
+      <div class="track-item">
+        <div class="track-letter">S</div>
+        <div><div class="track-content-title">Security</div><div class="track-content-desc">End-to-end encryption on all USSD/SMS channels. AES-256 at rest. TLS 1.3 in transit.</div></div>
+        <span class="risk-badge risk-low">Active</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Review modal -->
+<div class="modal-overlay" id="review-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Human review — PRIDE Pause Point</div>
+      <button class="modal-close" onclick="closeModal()"><i class="ti ti-x" aria-hidden="true"></i></button>
+    </div>
+    <div style="background:#FAEEDA;border-radius:8px;padding:10px 12px;margin-bottom:14px;font-size:12px;color:#633806;">
+      <strong>AI recommendation: Review required.</strong> Occupation not in taxonomy or children under 5 detected. Human officer must decide.
+    </div>
+    <div class="field-row">
+      <div class="field-label">Applicant</div>
+      <div id="modal-name" style="font-size:13px;font-weight:500;padding:8px;background:var(--color-background-secondary);border-radius:6px;"></div>
+    </div>
+    <div class="field-row">
+      <div class="field-label">AI explanation (village elder style)</div>
+      <div id="modal-explain" style="font-size:12px;color:var(--color-text-secondary);padding:8px;background:var(--color-background-secondary);border-radius:6px;line-height:1.5;"></div>
+    </div>
+    <div class="field-row">
+      <div class="field-label">Officer decision</div>
+      <select id="officer-decision">
+        <option>Approve — seasonal income verified</option>
+        <option>Approve with adjusted schedule</option>
+        <option>Request more information</option>
+        <option>Deny — with appeal rights explained</option>
+      </select>
+    </div>
+    <div class="field-row">
+      <div class="field-label">Officer notes (required for any denial)</div>
+      <textarea placeholder="Explain in plain Swahili or English — this note goes to the member..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="action-btn" onclick="closeModal()">Cancel</button>
+      <button class="action-btn primary" onclick="submitReview()">Submit decision</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+function switchTab(id) {
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  const tabs = ['queue','bias','schedule','pride'];
+  document.querySelectorAll('.tab')[tabs.indexOf(id)].classList.add('active');
+  document.getElementById('tab-'+id).classList.add('active');
+}
+function openReview(name, occ, amt) {
+  document.getElementById('modal-name').textContent = name + ' · ' + occ + ' · KES ' + amt.toLocaleString();
+  const explains = {
+    'Amina Ochieng': '"Amina, mapato yako yanaongezeka wakati wa harvest ya matooke (March, Sept). Tunapendekeza kulipa zaidi nyakati hizo. Mkopo huu ni KES 35,000 — unaonekana unaweza kulipa kwa mpango wa msimu."',
+    'Fatuma Wanjiku': '"Fatuma, biashara yako ya shea butter inaonyesha mapato mazuri. AI yetu haikujua aina yako ya kazi vizuri — ndiyo maana unakagua na mtu. Una watoto 4; tunataka kuhakikisha mzigo si mzito."'
+  };
+  document.getElementById('modal-explain').textContent = explains[name] || '"Tafadhali kagua hati za mapato kwa miezi 3 iliyopita."';
+  document.getElementById('review-modal').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('review-modal').classList.remove('open');
+}
+function submitReview() {
+  closeModal();
+  showToast('Decision submitted · Member will receive SMS within 30 minutes');
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+function showSMS(name) {
+  showToast('SMS confirmation sent to ' + name + ' in Swahili');
+}
+function showAppeal() {
+  showToast('*#123# appeal registered · Human review in 2 hours · No cost to member');
+}
+</script>
